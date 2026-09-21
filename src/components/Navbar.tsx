@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNav, type TabId } from "@/lib/navigation";
 
@@ -19,8 +19,30 @@ export default function Navbar() {
   const handleNav = (id: TabId) => {
     setActiveTab(id);
     setMobileOpen(false);
-    window.scrollTo({ top: 0 });
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+
+  useEffect(() => {
+    const sections = navItems
+      .map((item) => document.getElementById(item.id))
+      .filter((section): section is HTMLElement => Boolean(section));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const current = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((first, second) => second.intersectionRatio - first.intersectionRatio)[0];
+
+        if (current?.target.id) {
+          setActiveTab(current.target.id as TabId);
+        }
+      },
+      { rootMargin: "-22% 0px -62% 0px", threshold: [0.15, 0.35, 0.6] },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [setActiveTab]);
 
   return (
     <header className="fixed top-0 inset-x-0 z-50 flex flex-col items-center pt-4" role="banner">

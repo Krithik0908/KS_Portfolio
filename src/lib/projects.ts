@@ -50,7 +50,7 @@ export const projects: Project[] = [
     name: "CampusConnect",
     status: "archived",
     period: "2024",
-    type: "solo",
+    type: "team",
     description:
       "A full MERN stack college networking and marketplace platform with JWT-based authentication, posts, likes, comments, real-time chat, event listings, and a student marketplace.",
     techStack: ["MongoDB", "Express", "React", "Node.js", "JWT", "REST APIs"],
@@ -65,7 +65,7 @@ export const projects: Project[] = [
     name: "CuroBot",
     status: "archived",
     period: "Feb 2025",
-    type: "solo",
+    type: "team",
     description:
       "An AI-powered health assistant with chat-based guidance and an SOS alert system. Selected among the Top 15 teams at Ctrl + Alt + Hack (LICET).",
     techStack: ["Python", "Streamlit", "Google Gemini AI", "Telegram API"],

@@ -28,7 +28,6 @@ const statusConfig = {
 };
 
 function FeaturedProjectCard({ project }: { project: Project }) {
-  const [isHovered, setIsHovered] = useState(false);
   const innerRef = useRef<HTMLDivElement>(null);
   const isHoveredRef = useRef(false);
   const scrollPctRef = useRef(0);
@@ -62,7 +61,6 @@ function FeaturedProjectCard({ project }: { project: Project }) {
 
   const handleMouseEnter = () => {
     isHoveredRef.current = true;
-    setIsHovered(true);
     // Smoothly snap back to 0 so they can reach the real bottom natively
     if (innerRef.current) {
       innerRef.current.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
@@ -73,7 +71,6 @@ function FeaturedProjectCard({ project }: { project: Project }) {
   const handleMouseLeave = () => {
     isHoveredRef.current = false;
     lastTimeRef.current = null;
-    setIsHovered(false);
     // Remove transition so rAF can take over instantly again
     if (innerRef.current) {
       setTimeout(() => {

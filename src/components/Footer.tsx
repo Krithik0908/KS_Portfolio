@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { useNav, type TabId } from "@/lib/navigation";
 
 interface SocialLink {
   id: string;
@@ -55,22 +54,8 @@ const socialLinks: SocialLink[] = [
   },
 ];
 
-const navItems: { label: string; id: TabId }[] = [
-  { label: "About", id: "about" },
-  { label: "Skills", id: "skills" },
-  { label: "Projects", id: "projects" },
-  { label: "Experience", id: "experience" },
-  { label: "Certifications", id: "certifications" },
-];
-
 export default function Footer() {
   const year = new Date().getFullYear();
-  const { setActiveTab } = useNav();
-
-  const handleNav = (id: TabId) => {
-    setActiveTab(id);
-    window.scrollTo({ top: 0 });
-  };
 
   return (
     <footer

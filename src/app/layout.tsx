@@ -72,7 +72,7 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="antialiased bg-bg text-text-primary font-sans overflow-hidden">
+      <body className="antialiased bg-bg text-text-primary font-sans">
         <SiteEffects />
         {children}
       </body>
