@@ -17,7 +17,7 @@ const loadingTexts = [
   "Welcome...",
 ];
 
-const normalIntervals = [1000, 500, 500, 500, 500];
+const normalIntervals = [500, 300, 300, 300, 300];
 const reducedMotionIntervals = [250, 180, 180, 180, 180];
 
 export default function PortfolioLoader({ onComplete }: PortfolioLoaderProps) {
@@ -27,8 +27,8 @@ export default function PortfolioLoader({ onComplete }: PortfolioLoaderProps) {
     ? reducedMotionIntervals
     : normalIntervals;
   const welcomeAt = intervals.reduce((total, duration) => total + duration, 0);
-  const holdDuration = prefersReducedMotion ? 250 : 800;
-  const fadeDuration = prefersReducedMotion ? 150 : 200;
+  const holdDuration = prefersReducedMotion ? 250 : 300;
+  const fadeDuration = prefersReducedMotion ? 150 : 150;
 
   useEffect(() => {
     document.body.style.overflow = "hidden";

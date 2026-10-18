@@ -4,6 +4,8 @@
 
 /* ─── Design Tokens ──────────────────────────────────────────────────────────── */
 :root {
+  --sky-400: #38bdf8;
+  --sky-500: #0ea5e9;
   --color-bg: #05060a;
   --color-surface: rgba(14, 18, 29, 0.82);
   --color-text-primary: #f6f3ec;

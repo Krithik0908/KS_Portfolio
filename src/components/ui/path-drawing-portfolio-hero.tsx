@@ -11,95 +11,6 @@ import {
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
-function loadImage(url: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("SVG raster failed"));
-    image.src = url;
-  });
-}
-
-function countOpaque(ctx: CanvasRenderingContext2D, width: number, height: number) {
-  const data = ctx.getImageData(0, 0, width, height).data;
-  let count = 0;
-
-  for (let index = 3; index < data.length; index += 4) {
-    if (data[index] > 12) count += 1;
-  }
-
-  return count;
-}
-
-async function rasterInk(
-  source: SVGSVGElement,
-  apply: (text: SVGTextElement) => void,
-): Promise<number> {
-  const clone = source.cloneNode(true) as SVGSVGElement;
-  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-  const text = clone.querySelector("text");
-  if (!text) return 0;
-
-  apply(text);
-  text.setAttribute("stroke", "#ffffff");
-
-  const viewBox = source.viewBox.baseVal;
-  const width = Math.max(1, Math.round(viewBox.width || 800));
-  const height = Math.max(1, Math.round(viewBox.height || 160));
-  clone.setAttribute("width", String(width));
-  clone.setAttribute("height", String(height));
-  clone.style.visibility = "visible";
-
-  const xml = new XMLSerializer().serializeToString(clone);
-  const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }));
-
-  try {
-    const image = await loadImage(url);
-    const canvasWidth = Math.max(1, Math.round(width * 0.45));
-    const canvasHeight = Math.max(1, Math.round(height * 0.45));
-    const canvas = document.createElement("canvas");
-    canvas.width = canvasWidth;
-    canvas.height = canvasHeight;
-    const context = canvas.getContext("2d", { willReadFrequently: true });
-    if (!context) return 0;
-
-    context.clearRect(0, 0, canvasWidth, canvasHeight);
-    context.drawImage(image, 0, 0, canvasWidth, canvasHeight);
-    return countOpaque(context, canvasWidth, canvasHeight);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
-async function measureExactDashLength(svg: SVGSVGElement) {
-  const fullInk = await rasterInk(svg, (text) => {
-    text.style.strokeDasharray = "none";
-    text.style.strokeDashoffset = "0";
-  });
-
-  if (fullInk <= 0) throw new Error("Empty SVG ink");
-
-  const coversInk = async (dash: number) => {
-    const ink = await rasterInk(svg, (text) => {
-      text.style.strokeDasharray = `${dash} 100000`;
-      text.style.strokeDashoffset = "0";
-    });
-    return ink >= fullInk * 0.994;
-  };
-
-  let high = 64;
-  while (high < 24000 && !(await coversInk(high))) high *= 2;
-
-  let low = 1;
-  while (low < high) {
-    const middle = (low + high) >> 1;
-    if (await coversInk(middle)) high = middle;
-    else low = middle + 1;
-  }
-
-  return Math.max(1, low);
-}
-
 type SvgPathDrawingTextAnimationProps = {
   text: string;
   fromColor?: string;
@@ -129,36 +40,9 @@ function SvgPathDrawingTextAnimation({
   const gradientId = `pathGradient-${reactId}`;
   const svgRef = useRef<SVGSVGElement>(null);
   const textRef = useRef<SVGTextElement>(null);
-  const [dashLength, setDashLength] = useState(0);
   const reduceMotion = useReducedMotion();
   const display = text.trim();
-
-  useEffect(() => {
-    if (!display || reduceMotion) return;
-    const svg = svgRef.current;
-    if (!svg) return;
-
-    let cancelled = false;
-
-    const measure = async () => {
-      try {
-        await document.fonts.ready;
-        if (cancelled || !svgRef.current) return;
-        const dash = await measureExactDashLength(svgRef.current);
-        if (!cancelled) setDashLength(dash);
-      } catch {
-        const element = textRef.current;
-        if (!element || cancelled) return;
-        const width = element.getComputedTextLength() || display.length * fontSize * 0.62;
-        setDashLength(Math.max(1, Math.ceil(width * 1.15)));
-      }
-    };
-
-    void measure();
-    return () => {
-      cancelled = true;
-    };
-  }, [display, fontSize, reduceMotion, strokeWidth, viewBoxWidth]);
+  const dashLength = Math.max(1, Math.ceil(display.length * fontSize * 0.62 * 1.15));
 
   useLayoutEffect(() => {
     const element = textRef.current;
@@ -202,8 +86,6 @@ function SvgPathDrawingTextAnimation({
 
   if (!display) return null;
 
-  const ready = dashLength > 0 || Boolean(reduceMotion);
-
   return (
     <div className={cn("flex min-h-[220px] w-full items-center justify-center", className)}>
       <svg
@@ -214,7 +96,7 @@ function SvgPathDrawingTextAnimation({
         className="h-auto w-full max-w-full overflow-visible"
         role="img"
         aria-label={display}
-        style={{ visibility: ready ? "visible" : "hidden" }}
+        style={{ visibility: "visible" }}
       >
         <defs>
           <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
@@ -293,7 +175,7 @@ export default function PathDrawingPortfolioHero({
         }}
       />
 
-      <div className="relative z-10 flex w-full max-w-6xl flex-col items-center px-6 pb-10 pt-12 text-center sm:px-10 sm:pb-12 sm:pt-16">
+      <div className="relative z-10 flex w-full max-w-6xl flex-col items-center px-6 pb-20 pt-12 text-center sm:px-10 sm:pb-24 sm:pt-16">
         {eyebrow ? (
           <motion.p
             className="mb-4 text-[0.7rem] font-medium uppercase tracking-[0.35em] text-white/55 sm:mb-6 sm:text-xs"
@@ -380,6 +262,7 @@ export default function PathDrawingPortfolioHero({
             </svg>
           </a>
         </motion.nav>
+
       </div>
 
       <motion.a
