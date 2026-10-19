@@ -7,6 +7,7 @@ type Logo = {
   title: string;
   file: string;
   size: string;
+  preserveColors?: boolean;
 };
 
 const localLogoPath = "/assets/marquee%20logos/";
@@ -16,7 +17,7 @@ const logos: Logo[] = [
   { title: "Python", file: "Python%20logo.png", size: "h-10 w-28" },
   { title: "C", file: "C%20logo.png", size: "h-10 w-10" },
   { title: "C++", file: "C%2B%2B%20logo.png", size: "h-10 w-10" },
-  { title: "JavaScript", file: "js%20logo.png", size: "h-10 w-10" },
+  { title: "JavaScript", file: "js%20logo.png?v=3", size: "h-10 w-10", preserveColors: true },
   { title: "TypeScript", file: "ts%20logo.png", size: "h-10 w-10" },
   { title: "React", file: "react%20logo.png", size: "h-20 w-20" },
   { title: "Next.js", file: "Next.js%20Logo.png", size: "h-10 w-28" },
@@ -63,7 +64,7 @@ function LogoImage({ logo }: { logo: Logo }) {
 
         if (lightBackground) {
           pixels.data[index + 3] = 0;
-        } else if (darkArtwork) {
+        } else if (darkArtwork && !logo.preserveColors) {
           pixels.data[index] = 255;
           pixels.data[index + 1] = 255;
           pixels.data[index + 2] = 255;
@@ -114,7 +115,7 @@ function LogoImage({ logo }: { logo: Logo }) {
     return () => {
       cancelled = true;
     };
-  }, [source]);
+  }, [logo.preserveColors, source]);
 
   return (
     <span

@@ -42,11 +42,17 @@ function SvgPathDrawingTextAnimation({
   const textRef = useRef<SVGTextElement>(null);
   const reduceMotion = useReducedMotion();
   const display = text.trim();
-  const dashLength = Math.max(1, Math.ceil(display.length * fontSize * 0.62 * 1.15));
+  const fallbackDashLength = Math.max(1, Math.ceil(display.length * fontSize * 0.62 * 1.15));
 
   useLayoutEffect(() => {
     const element = textRef.current;
     if (!element) return;
+
+    const measuredLength = element.getComputedTextLength();
+    const dashLength = Math.max(
+      1,
+      Math.ceil((measuredLength || fallbackDashLength) * 1.15),
+    );
 
     if (reduceMotion || dashLength <= 0) {
       element.style.strokeDashoffset = "0";
@@ -82,7 +88,7 @@ function SvgPathDrawingTextAnimation({
 
     animationFrame = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(animationFrame);
-  }, [dashLength, durationSec, loop, reduceMotion]);
+  }, [durationSec, fallbackDashLength, loop, reduceMotion]);
 
   if (!display) return null;
 

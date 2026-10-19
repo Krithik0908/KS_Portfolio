@@ -66,8 +66,8 @@ export default function AITextLoading({
             initial={{ opacity: 0, y: 20 }}
             key={currentTextIndex}
             transition={{
-              opacity: { duration: 0.3 },
-              y: { duration: 0.3 },
+              opacity: { duration: 0.25 },
+              y: { duration: 0.25 },
               backgroundPosition: {
                 duration: 2.5,
                 ease: "linear",

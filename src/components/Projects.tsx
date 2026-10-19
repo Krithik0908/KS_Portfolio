@@ -262,7 +262,7 @@ function FeaturedProjectCard({ project }: { project: Project }) {
 }
 
 
-function ProjectCard({ project, index }: { project: Project; index: number }) {
+export function ProjectCard({ project, index }: { project: Project; index: number }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const status = statusConfig[project.status];
 
@@ -443,6 +443,73 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
   );
 }
 
+function ProjectGalleryCarousel({ projects }: { projects: Project[] }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const gradients = [
+    "linear-gradient(135deg, #101a3d, #244fa5 52%, #071022)",
+    "linear-gradient(135deg, #102c2a, #0c8378 52%, #061414)",
+    "linear-gradient(135deg, #321b4d, #6b3fa0 52%, #11091c)",
+  ];
+
+  if (!projects.length) return null;
+
+  const previous = () => setActiveIndex((index) => (index - 1 + projects.length) % projects.length);
+  const next = () => setActiveIndex((index) => (index + 1) % projects.length);
+
+  return (
+    <SectionReveal>
+      <div className="mt-12">
+        <div className="mb-6 flex items-center justify-between">
+          <div>
+            <p className="font-mono text-[0.65rem] uppercase tracking-[0.24em] text-accent">More work</p>
+            <h3 className="mt-2 font-display text-2xl font-semibold text-text-primary sm:text-3xl">Built to be useful.</h3>
+          </div>
+          <div className="flex gap-2">
+            <button type="button" onClick={previous} aria-label="Previous project" className="grid h-10 w-10 place-items-center rounded-full border border-white/10 text-text-secondary transition-colors hover:border-accent hover:text-white">
+              <span aria-hidden="true">&#8592;</span>
+            </button>
+            <button type="button" onClick={next} aria-label="Next project" className="grid h-10 w-10 place-items-center rounded-full border border-white/10 text-text-secondary transition-colors hover:border-accent hover:text-white">
+              <span aria-hidden="true">&#8594;</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          {projects.map((project, index) => {
+            const isActive = index === activeIndex;
+            const href = project.liveUrl ?? project.githubUrl ?? "#";
+
+            return (
+              <a
+                key={project.name}
+                href={href}
+                target={href.startsWith("http") ? "_blank" : undefined}
+                rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                onMouseEnter={() => setActiveIndex(index)}
+                className={`group relative h-[310px] overflow-hidden rounded-2xl border border-white/10 bg-[#0a0d18] transition-all duration-500 md:h-[350px] ${isActive ? "md:-translate-y-2 md:shadow-[0_24px_70px_rgba(0,0,0,0.35)]" : ""}`}
+              >
+                <div className="absolute inset-0 transition-all duration-500 group-hover:h-1/2" style={{ background: gradients[index % gradients.length] }}>
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(255,255,255,0.18),transparent_28%)]" />
+                  <div className="absolute bottom-5 left-5 font-display text-5xl font-bold tracking-[-0.08em] text-white/15">0{index + 2}</div>
+                </div>
+                <div className="absolute inset-x-0 bottom-0 flex h-1/2 translate-y-full flex-col justify-center bg-[#0b0f1b]/95 px-5 opacity-0 backdrop-blur-md transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+                  <p className="font-mono text-[0.62rem] uppercase tracking-[0.18em] text-accent">{project.status}</p>
+                  <h4 className="mt-2 font-display text-xl font-semibold text-text-primary">{project.name}</h4>
+                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-text-secondary">{project.description}</p>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {project.techStack.slice(0, 3).map((tech) => <span key={tech} className="tag text-[0.6rem]">{tech}</span>)}
+                  </div>
+                </div>
+                <span className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-black/15 text-white/80 transition-transform duration-500 group-hover:-rotate-45">&#8599;</span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </SectionReveal>
+  );
+}
+
 export default function Projects({ projects }: ProjectsProps) {
   return (
     <section
@@ -465,11 +532,7 @@ export default function Projects({ projects }: ProjectsProps) {
 
         {projects[0] && <FeaturedProjectCard project={projects[0]} />}
 
-        <div className="space-y-4">
-          {projects.slice(1).map((project, index) => (
-            <ProjectCard key={project.name} project={project} index={index} />
-          ))}
-        </div>
+        <ProjectGalleryCarousel projects={projects.slice(1)} />
       </div>
     </section>
   );
