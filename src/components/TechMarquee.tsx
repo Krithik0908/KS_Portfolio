@@ -45,6 +45,7 @@ function LogoImage({ logo }: { logo: Logo }) {
     const image = new Image();
 
     image.onload = () => {
+      const processImage = () => {
       const canvas = document.createElement("canvas");
       canvas.width = image.naturalWidth;
       canvas.height = image.naturalHeight;
@@ -109,6 +110,13 @@ function LogoImage({ logo }: { logo: Logo }) {
       );
 
       if (!cancelled) setProcessedSource(cropped.toDataURL("image/png"));
+      };
+
+      if ("requestIdleCallback" in window) {
+        window.requestIdleCallback(processImage, { timeout: 1200 });
+      } else {
+        setTimeout(processImage, 0);
+      }
     };
 
     image.src = source;

@@ -2,8 +2,10 @@
 
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useRouter } from "next/navigation";
 import type { Project } from "@/lib/projects";
 import SectionReveal from "./SectionReveal";
+import { HoverButton } from "./ui/hover-glow-button";
 
 interface ProjectsProps {
   projects: Project[];
@@ -27,7 +29,7 @@ const statusConfig = {
   },
 };
 
-function FeaturedProjectCard({ project }: { project: Project }) {
+export function FeaturedProjectCard({ project }: { project: Project }) {
   const innerRef = useRef<HTMLDivElement>(null);
   const isHoveredRef = useRef(false);
   const scrollPctRef = useRef(0);
@@ -444,12 +446,8 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
 }
 
 function ProjectGalleryCarousel({ projects }: { projects: Project[] }) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const gradients = [
-    "linear-gradient(135deg, #101a3d, #244fa5 52%, #071022)",
-    "linear-gradient(135deg, #102c2a, #0c8378 52%, #061414)",
-    "linear-gradient(135deg, #321b4d, #6b3fa0 52%, #11091c)",
-  ];
+  const [activeIndex, setActiveIndex] = useState(1);
+  const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
   if (!projects.length) return null;
 
@@ -461,8 +459,6 @@ function ProjectGalleryCarousel({ projects }: { projects: Project[] }) {
       <div className="mt-12">
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <p className="font-mono text-[0.65rem] uppercase tracking-[0.24em] text-accent">More work</p>
-            <h3 className="mt-2 font-display text-2xl font-semibold text-text-primary sm:text-3xl">Built to be useful.</h3>
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={previous} aria-label="Previous project" className="grid h-10 w-10 place-items-center rounded-full border border-white/10 text-text-secondary transition-colors hover:border-accent hover:text-white">
@@ -479,29 +475,105 @@ function ProjectGalleryCarousel({ projects }: { projects: Project[] }) {
             const isActive = index === activeIndex;
             const href = project.liveUrl ?? project.githubUrl ?? "#";
 
+            const isExpanded = expandedIndex === index;
+
             return (
-              <a
+              <motion.article
+                layout
+                transition={{
+                  layout: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+                }}
                 key={project.name}
-                href={href}
-                target={href.startsWith("http") ? "_blank" : undefined}
-                rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
                 onMouseEnter={() => setActiveIndex(index)}
-                className={`group relative h-[310px] overflow-hidden rounded-2xl border border-white/10 bg-[#0a0d18] transition-all duration-500 md:h-[350px] ${isActive ? "md:-translate-y-2 md:shadow-[0_24px_70px_rgba(0,0,0,0.35)]" : ""}`}
+                className={`group/card relative overflow-hidden rounded-2xl border border-white/15 bg-black transition-all duration-500 ${isExpanded ? "min-h-[310px] md:min-h-[350px]" : "h-[310px] md:h-[350px]"} ${isActive ? "md:-translate-y-2 md:shadow-[0_24px_70px_rgba(0,0,0,0.35)]" : ""}`}
               >
-                <div className="absolute inset-0 transition-all duration-500 group-hover:h-1/2" style={{ background: gradients[index % gradients.length] }}>
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(255,255,255,0.18),transparent_28%)]" />
-                  <div className="absolute bottom-5 left-5 font-display text-5xl font-bold tracking-[-0.08em] text-white/15">0{index + 2}</div>
-                </div>
-                <div className="absolute inset-x-0 bottom-0 flex h-1/2 translate-y-full flex-col justify-center bg-[#0b0f1b]/95 px-5 opacity-0 backdrop-blur-md transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-                  <p className="font-mono text-[0.62rem] uppercase tracking-[0.18em] text-accent">{project.status}</p>
-                  <h4 className="mt-2 font-display text-xl font-semibold text-text-primary">{project.name}</h4>
-                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-text-secondary">{project.description}</p>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {project.techStack.slice(0, 3).map((tech) => <span key={tech} className="tag text-[0.6rem]">{tech}</span>)}
+                <a
+                  href={href}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  aria-label={`Visit ${project.name} project`}
+                  className={`group absolute inset-x-0 top-0 block overflow-hidden transition-all duration-500 ${isExpanded ? "h-[155px] md:h-[175px]" : isActive ? "h-1/2" : "h-full"}`}
+                  style={{
+                    backgroundImage: project.thumbnail
+                      ? `url("${project.thumbnail}")`
+                      : undefined,
+                    backgroundPosition: "center",
+                    backgroundSize: "cover",
+                  }}
+                >
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+                  <div className="absolute bottom-5 left-5 font-display text-5xl font-bold tracking-[-0.08em] text-white/25">0{index + 2}</div>
+                  <span className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-black/50 text-white/80 transition-transform duration-500 group-hover:-rotate-45">&#8599;</span>
+                </a>
+                <motion.div
+                  layout
+                  transition={{
+                    layout: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+                  }}
+                  className={`z-10 flex flex-col justify-center bg-black/95 px-5 backdrop-blur-md ${
+                    isExpanded
+                      ? "relative mt-[155px] min-h-[155px] py-5 md:mt-[175px] md:min-h-[175px]"
+                      : `absolute inset-x-0 bottom-0 h-1/2 ${
+                          isActive
+                            ? "translate-y-0 opacity-100"
+                            : "translate-y-full opacity-0"
+                        }`
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <a
+                      href={href}
+                      target={href.startsWith("http") ? "_blank" : undefined}
+                      rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                      className="font-display text-xl font-semibold text-text-primary hover:text-white"
+                    >
+                      {project.name}
+                    </a>
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      aria-controls={`project-description-${index}`}
+                      aria-label={`${isExpanded ? "Collapse" : "Expand"} ${project.name} details`}
+                      onClick={() => setExpandedIndex(isExpanded ? null : index)}
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/20 text-white/80 transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`transition-transform duration-300 ${isExpanded ? "rotate-180" : ""}`}
+                      >
+                        &#8595;
+                      </span>
+                    </button>
                   </div>
-                </div>
-                <span className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-black/15 text-white/80 transition-transform duration-500 group-hover:-rotate-45">&#8599;</span>
-              </a>
+                  <motion.p
+                    layout
+                    transition={{
+                      layout: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+                    }}
+                    id={`project-description-${index}`}
+                    className={`mt-2 text-sm leading-relaxed text-text-secondary ${
+                      isExpanded ? "" : "line-clamp-2"
+                    }`}
+                  >
+                    {project.description}
+                  </motion.p>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {project.techStack.slice(0, 3).map((tech) => (
+                      <span
+                        key={tech}
+                        className="tag text-[0.6rem]"
+                        style={{
+                          color: "var(--color-text-primary)",
+                          borderColor: "rgba(255,255,255,0.2)",
+                          background: "rgba(255,255,255,0.05)",
+                        }}
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </motion.div>
+              </motion.article>
             );
           })}
         </div>
@@ -511,6 +583,8 @@ function ProjectGalleryCarousel({ projects }: { projects: Project[] }) {
 }
 
 export default function Projects({ projects }: ProjectsProps) {
+  const router = useRouter();
+
   return (
     <section
       id="projects"
@@ -520,17 +594,29 @@ export default function Projects({ projects }: ProjectsProps) {
     >
       <div className="max-w-5xl mx-auto">
         <SectionReveal>
-          <span className="section-label">Work</span>
-          <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold mt-3 mb-10">
-            Projects
-          </h2>
-          <p className="max-w-2xl text-text-secondary text-base sm:text-lg leading-relaxed -mt-4 mb-10">
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <div>
+              <span className="section-label">Work</span>
+              <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold mt-3">
+                Projects
+              </h2>
+            </div>
+            {projects[0] ? (
+              <HoverButton
+                onClick={() => router.push("/featured-project")}
+                glowColor="#7c8dff"
+                backgroundColor="rgba(255,255,255,0.06)"
+                className="border border-white/10"
+              >
+                Featured project <span aria-hidden="true" className="ml-2">&#8599;</span>
+              </HoverButton>
+            ) : null}
+          </div>
+          <p className="max-w-2xl text-text-secondary text-base sm:text-lg leading-relaxed mt-4 mb-10">
             A mix of shipped products and active builds, with a focus on
             useful AI, responsive interfaces, and clean product thinking.
           </p>
         </SectionReveal>
-
-        {projects[0] && <FeaturedProjectCard project={projects[0]} />}
 
         <ProjectGalleryCarousel projects={projects.slice(1)} />
       </div>

@@ -11,7 +11,7 @@ const socials = [
   { label: "GitHub", href: "https://github.com/Krithik0908", icon: "github" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/krithiksaravanan090802/", icon: "linkedin" },
   { label: "Email", href: "mailto:krithiksaravanan0902@gmail.com", icon: "email" },
-  { label: "Resume", href: "/resume.pdf", icon: "resume" },
+  { label: "Resume", href: "/assets/resume/Krithik_S_Resume.pdf", icon: "resume" },
 ];
 
 function SocialIcon({ name }: { name: string }) {

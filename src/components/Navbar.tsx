@@ -93,7 +93,7 @@ export default function Navbar() {
         {/* Resume CTA — always visible */}
         <a
           id="nav-resume"
-          href="/resume.pdf"
+          href="/assets/resume/Krithik_S_Resume.pdf"
           download="Krithik_Saravanan_Resume.pdf"
           className="btn-accent text-sm py-1.5 px-4 whitespace-nowrap"
         >
@@ -149,7 +149,7 @@ export default function Navbar() {
                 </button>
               ))}
               <a
-                href="/resume.pdf"
+                href="/assets/resume/Krithik_S_Resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-accent text-sm text-center mt-1"
