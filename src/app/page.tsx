@@ -16,7 +16,7 @@ import { certifications } from "@/lib/certifications";
 
 function PortfolioContent() {
   return (
-    <main className="noise-layer relative isolate min-h-screen overflow-hidden bg-[#05060a] flex flex-col">
+    <main className="noise-layer relative isolate min-h-screen overflow-x-clip bg-[#05060a] flex flex-col">
 
       <div className="flex-1">
         <Hero />

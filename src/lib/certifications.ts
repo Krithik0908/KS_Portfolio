@@ -1,4 +1,5 @@
 export type CertificationCategory =
+  | "Internships & Training"
   | "Infosys"
   | "Symposium"
   | "Hackathon"
@@ -26,6 +27,7 @@ function createCertifications(
 }
 
 export const certificationCategories: CertificationCategory[] = [
+  "Internships & Training",
   "Infosys",
   "Symposium",
   "Hackathon",
@@ -34,6 +36,11 @@ export const certificationCategories: CertificationCategory[] = [
 ];
 
 export const certifications: Certification[] = [
+  ...createCertifications(
+    "Internships & Training",
+    "/assets/work experience",
+    ["InPlant.jpeg", "SCT Intern.jpeg", "Smartbridge Intern.jpeg"],
+  ),
   ...createCertifications("Infosys", "/assets/certificates/Infosys", [
     "9d6811eb-639d-4416-9b79-6d980160947d.jpg.jpeg",
     "IMG_20240901_165409.jpg.jpeg",
@@ -44,7 +51,6 @@ export const certifications: Certification[] = [
     "SAVE_20251210_181456.jpg.jpeg",
   ]),
   ...createCertifications("Symposium", "/assets/certificates/Symposium", [
-    "a750df15-bebb-4ba2-9465-62114267557c.jpg.jpeg",
     "IMG_20250313_194837.jpg.jpeg",
     "IMG_20250313_194900.jpg.jpeg",
     "SAVE_20260813_223531.jpg.jpeg",
@@ -59,6 +65,7 @@ export const certifications: Certification[] = [
     "IMG_20260908_183019.jpg.jpeg",
     "IMG_20260908_183101.jpg.jpeg",
     "SAVE_20260426_165514.jpg.jpeg",
+    "a750df15-bebb-4ba2-9465-62114267557c.jpg.jpeg",
   ]),
   ...createCertifications("Generative AI", "/assets/certificates/Gen AI", [
     "SAVE_20251221_180014.jpg.jpeg",

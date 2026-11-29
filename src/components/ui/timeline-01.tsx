@@ -85,6 +85,18 @@ export default function Timeline({ experiences }: TimelineProps) {
                     {experience.description}
                   </p>
 
+                  {experience.certificateUrl && (
+                    <a
+                      href={experience.certificateUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex w-fit items-center gap-2 text-sm font-medium text-text-primary underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                    >
+                      View certificate
+                      <span aria-hidden="true">&#8599;</span>
+                    </a>
+                  )}
+
                   {experience.highlights && (
                     <ul className="space-y-2 text-sm text-text-secondary">
                       {experience.highlights.map((highlight) => (

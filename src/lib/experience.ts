@@ -6,6 +6,7 @@ export interface Experience {
   period: string;
   location?: string;
   description: string;
+  certificateUrl?: string;
   highlights?: string[];
   tags?: string[];
 }
@@ -36,6 +37,7 @@ export const experiences: Experience[] = [
     location: "Chennai, India",
     description:
       "Completed introductory in-plant training in Android mobile application development, learning the fundamentals of building apps with Android Studio.",
+    certificateUrl: "/assets/work%20experience/InPlant.jpeg",
     tags: ["Android Studio", "Mobile Development", "In-Plant Training"],
   },
   {
@@ -61,6 +63,7 @@ export const experiences: Experience[] = [
     location: "Chennai, India",
     description:
       "Built a PHP and MySQL discussion forum with user authentication and CRUD operations. Implemented backend logic and a responsive UI using PHP, Bootstrap, and JavaScript.",
+    certificateUrl: "/assets/work%20experience/SCT%20Intern.jpeg",
     highlights: [
       "PHP & MySQL discussion forum with full CRUD and user authentication",
       "Responsive UI with Bootstrap and vanilla JavaScript",
@@ -75,6 +78,7 @@ export const experiences: Experience[] = [
     period: "05 Nov 2025 – 15 Jan 2026",
     description:
       "Completed industry-recognized learning paths on Generative AI using Google Cloud and IBM SkillsBuild. Earned three certifications covering foundations, leadership, and developer-focused AI tooling.",
+    certificateUrl: "/assets/work%20experience/Smartbridge%20Intern.jpeg",
     highlights: [
       "Introduction to Generative AI — Google Cloud",
       "Generative AI Leader — Google Cloud",
