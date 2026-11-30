@@ -3,7 +3,7 @@ export type CertificationCategory =
   | "Infosys"
   | "Symposium"
   | "Hackathon"
-  | "Generative AI"
+  | "Google Cloud Generative AI"
   | "Others";
 
 export interface Certification {
