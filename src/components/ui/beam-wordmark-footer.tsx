@@ -56,7 +56,7 @@ export default function BeamWordmarkFooter() {
   }, []);
 
   return (
-    <footer ref={rootRef} id="top" className={`beam-footer ${visible ? "is-visible" : ""}`} style={{ "--beam": `${beam}%` } as React.CSSProperties}>
+    <footer ref={rootRef} className={`beam-footer ${visible ? "is-visible" : ""}`} style={{ "--beam": `${beam}%` } as React.CSSProperties}>
       <div className="beam-footer__light" aria-hidden="true" />
       <div className="beam-footer__inner">
         <div className="beam-footer__intro">

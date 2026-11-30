@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import SiteEffects from "@/components/SiteEffects";
+import { PortfolioLoaderProvider } from "@/components/PortfolioLoader";
 import "./globals.css";
 
 const inter = Inter({
@@ -73,8 +74,10 @@ export default function RootLayout({
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
     >
       <body className="antialiased bg-bg text-text-primary font-sans">
-        <SiteEffects />
-        {children}
+        <PortfolioLoaderProvider>
+          <SiteEffects />
+          {children}
+        </PortfolioLoaderProvider>
       </body>
     </html>
   );

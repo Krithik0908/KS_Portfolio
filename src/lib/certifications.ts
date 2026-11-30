@@ -31,7 +31,7 @@ export const certificationCategories: CertificationCategory[] = [
   "Infosys",
   "Symposium",
   "Hackathon",
-  "Generative AI",
+  "Google Cloud Generative AI",
   "Others",
 ];
 
@@ -67,7 +67,7 @@ export const certifications: Certification[] = [
     "SAVE_20260426_165514.jpg.jpeg",
     "a750df15-bebb-4ba2-9465-62114267557c.jpg.jpeg",
   ]),
-  ...createCertifications("Generative AI", "/assets/certificates/Gen AI", [
+  ...createCertifications("Google Cloud Generative AI", "/assets/certificates/Gen AI", [
     "SAVE_20251221_180014.jpg.jpeg",
     "SAVE_20251221_180043.jpg.jpeg",
     "SAVE_20251221_180048.jpg.jpeg",

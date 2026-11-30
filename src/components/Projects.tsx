@@ -86,7 +86,7 @@ export function FeaturedProjectCard({ project }: { project: Project }) {
   return (
     <SectionReveal delay={0.08}>
       <div className="relative mb-12">
-        <div className="card-surface rounded-[2rem] p-6 sm:p-8 lg:p-10 border border-white/5 overflow-hidden">
+        <div className="card-surface featured-project-card rounded-[2rem] p-6 sm:p-8 lg:p-10 border border-white/10 overflow-hidden">
           
           {/* Top: project info + sidebar */}
           <div className="relative grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
@@ -140,7 +140,7 @@ export function FeaturedProjectCard({ project }: { project: Project }) {
 
             {/* Right — sidebar */}
             <div className="self-start rounded-2xl bg-white/[0.03] p-5 space-y-4">
-              <div className="pl-3 border-l-2 border-[var(--color-accent)]/50">
+              <div className="pl-3 border-l-2 border-white/50">
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-text-secondary mb-1">Status</p>
                 <p className="text-base font-semibold text-text-primary">
                   {project.status === "live"

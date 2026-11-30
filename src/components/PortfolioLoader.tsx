@@ -1,16 +1,66 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import type { ReactNode } from "react";
 import AITextLoading from "@/components/ui/ai-text-loading";
 
 interface PortfolioLoaderProps {
   onComplete: () => void;
 }
 
+interface PortfolioLoaderContextValue {
+  hasCompletedLoader: boolean;
+  markLoaderComplete: () => void;
+}
+
+const PortfolioLoaderContext =
+  createContext<PortfolioLoaderContextValue | null>(null);
+
+export function PortfolioLoaderProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const [hasCompletedLoader, setHasCompletedLoader] = useState(false);
+  const markLoaderComplete = useCallback(
+    () => setHasCompletedLoader(true),
+    [],
+  );
+  const value = useMemo(
+    () => ({ hasCompletedLoader, markLoaderComplete }),
+    [hasCompletedLoader, markLoaderComplete],
+  );
+
+  return (
+    <PortfolioLoaderContext.Provider value={value}>
+      {children}
+    </PortfolioLoaderContext.Provider>
+  );
+}
+
+export function usePortfolioLoader() {
+  const context = useContext(PortfolioLoaderContext);
+
+  if (!context) {
+    throw new Error(
+      "usePortfolioLoader must be used within a PortfolioLoaderProvider",
+    );
+  }
+
+  return context;
+}
+
 const loadingTexts = [
   "Loading...",
-  "Developer",
+  "Software Engineer",
   "Designer",
   "AI Builder",
   "Full-Stack Developer",

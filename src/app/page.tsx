@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect } from "react";
 
 import Hero from "@/components/Hero";
 import PortfolioLoader from "@/components/PortfolioLoader";
@@ -13,10 +13,11 @@ import Footer from "@/components/Footer";
 import { projects } from "@/lib/projects";
 import { experiences } from "@/lib/experience";
 import { certifications } from "@/lib/certifications";
+import { usePortfolioLoader } from "@/components/PortfolioLoader";
 
 function PortfolioContent() {
   return (
-    <main className="noise-layer relative isolate min-h-screen overflow-x-clip bg-[#05060a] flex flex-col">
+    <main id="top" className="noise-layer relative isolate min-h-screen overflow-x-clip bg-[#05060a] flex flex-col">
 
       <div className="flex-1">
         <Hero />
@@ -33,12 +34,27 @@ function PortfolioContent() {
 }
 
 export default function Home() {
-  const [isLoading, setIsLoading] = useState(true);
+  const { hasCompletedLoader, markLoaderComplete } = usePortfolioLoader();
+
+  useEffect(() => {
+    if (!hasCompletedLoader || window.location.hash !== "#projects") return;
+
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById("projects")?.scrollIntoView({
+        behavior: "instant",
+        block: "start",
+      });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [hasCompletedLoader]);
 
   return (
     <>
-      {isLoading && <PortfolioLoader onComplete={() => setIsLoading(false)} />}
-      {!isLoading && <PortfolioContent />}
+      {!hasCompletedLoader && (
+        <PortfolioLoader onComplete={markLoaderComplete} />
+      )}
+      {hasCompletedLoader && <PortfolioContent />}
     </>
   );
 }
